@@ -618,11 +618,9 @@ export class ThorchainQuery {
     )
     const txFee = baseAmount(constantsDetails['NativeTransactionFee'], THORCHAIN_DECIMAL)
     const totalCost = new CryptoAmount(oneTimeFee.plus(totalFeePerBlock).plus(txFee), AssetRuneNative)
-    // An update that paid TNSFeePerBlock must write the new expiry. Blank leaves the registered height.
-    const expiryField =
-      params.isUpdate && numberOfBlocksToAddToExpirity <= 0
-        ? ''
-        : currentHeightForExpirity + numberOfBlocksToAddToExpirity
+    // THORNode extends an existing name by the RUNE paid and rejects an update whose memo expiry is above
+    // the current one ("cannot artificially inflate expire block height"), so updates leave it blank.
+    const expiryField = params.isUpdate ? '' : currentHeightForExpirity + numberOfBlocksToAddToExpirity
     const thornameMemo = `~:${params.name}:${
       params.isUpdate ? params.chain || thornameDetails?.aliases[0].chain : params.chain
     }:${params.isUpdate ? params.chainAddress || thornameDetails?.aliases[0].address : params.chainAddress}:${
